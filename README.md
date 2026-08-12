@@ -1,60 +1,107 @@
-# Expense Tracker — Income/Expense Module (v1)
+# Xpense
 
-This is the first slice of the app: Income and Expense recording, with
-category-tagged, date-primary list views. Credits, Deposits, Dashboard,
-and Monthly Summary come next.
+Xpense is a personal finance tracker built with Flutter for Android mobile devices. It helps users manage **income, expenses, credits, and deposits**, with monthly summaries and category-based insights.
 
-## What's included
+The application uses **local storage** to keep financial data on the device, allowing the app to work without requiring a cloud backend.
 
-```
-lib/
-  database/
-    tables.dart          -> Categories, IncomeEntries, ExpenseEntries (Drift tables)
-    app_database.dart    -> AppDatabase: DAOs, default-category seeding
-  theme/
-    app_theme.dart        -> Colors (white bg, green text, light blue accents) + ThemeData
-  widgets/
-    transaction_card.dart -> Shared list card: Date -> Amount -> Category -> Remarks
-  screens/
-    home_screen.dart              -> Bottom nav: Income / Expense tabs
-    income_list_screen.dart       -> Income list (tap = edit, long-press = delete)
-    add_edit_income_screen.dart   -> Add/Edit income form
-    expense_list_screen.dart      -> Expense list (tap = edit, long-press = delete)
-    add_edit_expense_screen.dart  -> Add/Edit expense form
-  main.dart               -> App entry point
-pubspec.yaml
-```
+## Key Areas
 
-## How to run
+- Income management
+- Expense management
+- Credit management
+- Deposit management
+- Monthly financial summaries
+- Category-based insights
+- Local data storage
+- Settings and category management
 
-1. Create a new Flutter project (or copy these files into your existing
-   `Tenant Manager`-style project skeleton — this one is standalone):
-   ```
-   flutter create expense_tracker
-   ```
-2. Replace the generated `pubspec.yaml` and `lib/` folder with the ones here.
-3. Install dependencies:
-   ```
-   flutter pub get
-   ```
-4. Generate the Drift database code (this creates `app_database.g.dart`,
-   which is required and not included here since it's auto-generated):
-   ```
-   dart run build_runner build --delete-conflicting-outputs
-   ```
-5. Run on an Android device/emulator:
-   ```
-   flutter run
-   ```
+Xpense is designed to provide a simple and practical way to record and review personal financial transactions directly from an Android device.
 
-## Notes
+## Features
 
-- Default categories (Income + Expense, as you specified) are seeded
-  automatically the first time the local SQLite DB is created.
-- Amount fields validate for positive numeric input before saving.
-- Long-press a list card to delete; tap to edit.
-- Category management (add/edit/delete with the "block if in use" rule)
-  isn't wired into a screen yet — the DB layer (`addCategory`,
-  `deleteCategory`, `categoryInUse`) is ready for it when we build that
-  screen alongside Deposits.
-# expense_tracker
+### Expense
+Record and manage personal expenses.
+
+### Income
+Record and manage income transactions.
+
+### Credit
+Track credit transactions and outstanding credit amounts.
+
+### Deposit
+Record and track money deposited or saved.
+
+### Monthly Summary
+View monthly financial activity and summary information.
+
+### Settings
+Manage application settings and transaction categories.
+
+### Cleanup
+Clean up or manage stored financial data.
+
+### Quick Stats
+The home screen provides a quick overview of:
+
+- Spending for the current month
+- Balance for the current month
+- Outstanding credit
+- Total deposits
+
+## Screenshots
+
+<details>
+<summary>Home Screen</summary>
+
+![Home Screen](images/home_screen.jpg)
+
+</details>
+
+<details>
+<summary>Expense</summary>
+
+![Expense](images/expense_screen.jpg)
+
+</details>
+
+<details>
+<summary>Income</summary>
+
+![Income](images/income_screen.jpg)
+
+</details>
+
+<details>
+<summary>Credit</summary>
+
+![Credit](images/credit_screen.jpg)
+
+</details>
+
+<details>
+<summary>Deposit</summary>
+
+![Deposit](images/deposit_screen.jpg)
+
+</details>
+
+<details>
+<summary>Monthly Summary</summary>
+
+![Monthly Summary](images/monthly_summary_screen.jpg)
+
+</details>
+
+<details>
+<summary>Settings</summary>
+
+![Settings](images/settings_screen.jpg)
+![Settings Category](images/settings_screen_category.jpg)
+</details>
+
+<details>
+<summary>CleanUp</summary>
+
+![CleanUp](images/cleanup_screen.jpg)
+
+</details>
