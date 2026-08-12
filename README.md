@@ -105,3 +105,8 @@ The home screen provides a quick overview of:
 ![CleanUp](images/cleanup_screen.jpg)
 
 </details>
+
+## Download
+
+The latest Android APK is available from the
+[GitHub Releases](../../releases) page.
