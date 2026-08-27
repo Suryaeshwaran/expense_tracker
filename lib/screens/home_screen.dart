@@ -61,7 +61,33 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: EdgeInsets.zero,
               children: [
                 _buildHero(topPadding),
-                const SizedBox(height: 20),
+                const SizedBox(height: 12),
+                // Added day and date display below app title
+                Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        DateFormat('EEE').format(DateTime.now()),
+                        style: const TextStyle(
+                          color: Color.fromARGB(255, 3, 92, 160),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        DateFormat('dd-MMM-yyyy').format(DateTime.now()),
+                        style: const TextStyle(
+                          color: Color.fromARGB(255, 1, 60, 23),
+                          fontSize: 14,
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
                 _buildMenuGrid(context),
                 const SizedBox(height: 26),
                 _buildDivider(),
