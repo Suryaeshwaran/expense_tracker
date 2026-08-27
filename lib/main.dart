@@ -3,9 +3,14 @@ import 'package:provider/provider.dart';
 
 import 'database/app_database.dart';
 import 'screens/home_screen.dart';
+import 'services/reminder_service.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await ReminderService.instance.init();
+  await ReminderService.instance.rescheduleFromSaved();
+
   final database = AppDatabase();
   runApp(
     Provider<AppDatabase>.value(

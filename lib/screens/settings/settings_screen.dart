@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import 'manage_categories_screen.dart';
+import 'reminder_settings_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -32,6 +33,14 @@ class SettingsScreen extends StatelessWidget {
         '🏦',
         'Deposit Categories',
         () => _openCategories(context, 'deposit', 'Deposit Categories'),
+      ),
+      _SettingsItem(
+        '🔔',
+        'Reminder',
+        () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ReminderSettingsScreen()),
+        ),
       ),
     ];
 
