@@ -48,9 +48,10 @@ class DepositSummary {
 /// Summary screen. Only categories with at least one entry that month
 /// are ever produced, so zero-value categories never appear.
 class CategoryTotal {
+  final int categoryId;
   final String categoryName;
   final double total;
-  CategoryTotal(this.categoryName, this.total);
+  CategoryTotal(this.categoryId, this.categoryName, this.total);
 }
 
 /// A single calendar month that has Income and/or Expense data, used by
@@ -693,11 +694,29 @@ class AppDatabase extends _$AppDatabase {
 
     return query.watch().map((rows) => rows
         .map((row) => CategoryTotal(
+              row.readTable(categories).id,
               row.readTable(categories).name,
               row.read(amountSum) ?? 0.0,
             ))
         .where((c) => c.total > 0)
         .toList());
+  }
+
+  /// Individual expense entries (remarks + amount) for a given category in
+  /// the calendar month containing [month], newest first. Used by the
+  /// Monthly Summary screen when a category row is expanded.
+  Stream<List<ExpenseEntry>> watchExpenseEntriesByCategoryAndMonth(
+      int categoryId, DateTime month) {
+    final start = DateTime(month.year, month.month, 1);
+    final end = DateTime(month.year, month.month + 1, 1);
+
+    return (select(expenseEntries)
+          ..where((t) =>
+              t.categoryId.equals(categoryId) &
+              t.date.isBiggerOrEqualValue(start) &
+              t.date.isSmallerThanValue(end))
+          ..orderBy([(t) => OrderingTerm.desc(t.date)]))
+        .watch();
   }
 
   /// Category-wise income totals for the calendar month containing [month].
@@ -718,6 +737,7 @@ class AppDatabase extends _$AppDatabase {
 
     return query.watch().map((rows) => rows
         .map((row) => CategoryTotal(
+              row.readTable(categories).id,
               row.readTable(categories).name,
               row.read(amountSum) ?? 0.0,
             ))

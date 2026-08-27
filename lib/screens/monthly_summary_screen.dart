@@ -65,6 +65,8 @@ class _MonthlySummaryScreenState extends State<MonthlySummaryScreen> {
                 title: 'Expense',
                 items: snapshot.data ?? [],
                 isLoading: !snapshot.hasData,
+                isExpandable: true,
+                month: _month,
               );
             },
           ),
@@ -89,11 +91,15 @@ class _CategorySummaryCard extends StatelessWidget {
   final String title;
   final List<CategoryTotal> items;
   final bool isLoading;
+  final bool isExpandable;
+  final DateTime? month;
 
   const _CategorySummaryCard({
     required this.title,
     required this.items,
     required this.isLoading,
+    this.isExpandable = false,
+    this.month,
   });
 
   @override
@@ -139,27 +145,12 @@ class _CategorySummaryCard extends StatelessWidget {
             ...List.generate(items.length, (i) {
               final c = items[i];
               final isShaded = i.isEven;
-              return Container(
-                color: isShaded ? AppColors.tableGreen : Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      c.categoryName,
-                      style: const TextStyle(color: AppColors.accent, fontSize: 13),
-                    ),
-                    Text(
-                      '\u20b9${amountFormat.format(c.total)}',
-                      style: const TextStyle(
-                        color: AppColors.accent,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ],
-                ),
+              return _ExpandableCategoryRow(
+                category: c,
+                isShaded: isShaded,
+                isExpandable: isExpandable,
+                month: month,
+                amountFormat: amountFormat,
               );
             }),
             const Divider(height: 1, color: AppColors.tableGreen),
@@ -190,6 +181,158 @@ class _CategorySummaryCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// A single category row within [_CategorySummaryCard]. When [isExpandable]
+/// is true, tapping the row toggles a sub-list of that category's individual
+/// entries (remarks + amount) for [month].
+class _ExpandableCategoryRow extends StatefulWidget {
+  final CategoryTotal category;
+  final bool isShaded;
+  final bool isExpandable;
+  final DateTime? month;
+  final NumberFormat amountFormat;
+
+  const _ExpandableCategoryRow({
+    required this.category,
+    required this.isShaded,
+    required this.isExpandable,
+    required this.month,
+    required this.amountFormat,
+  });
+
+  @override
+  State<_ExpandableCategoryRow> createState() =>
+      _ExpandableCategoryRowState();
+}
+
+class _ExpandableCategoryRowState extends State<_ExpandableCategoryRow> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.category;
+    final rowColor = widget.isShaded ? AppColors.tableGreen : Colors.white;
+
+    final header = Container(
+      color: rowColor,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                if (widget.isExpandable) ...[
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
+                    color: AppColors.accent,
+                  ),
+                  const SizedBox(width: 4),
+                ],
+                Flexible(
+                  child: Text(
+                    c.categoryName,
+                    style: const TextStyle(
+                        color: AppColors.accent, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '\u20b9${widget.amountFormat.format(c.total)}',
+            style: const TextStyle(
+              color: AppColors.accent,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (!widget.isExpandable) return header;
+
+    return Column(
+      children: [
+        InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          child: header,
+        ),
+        if (_expanded)
+          Container(
+            color: rowColor,
+            padding: const EdgeInsets.only(left: 30, right: 14, bottom: 8),
+            child: StreamBuilder<List<ExpenseEntry>>(
+              stream: context
+                  .read<AppDatabase>()
+                  .watchExpenseEntriesByCategoryAndMonth(
+                      c.categoryId, widget.month!),
+              builder: (context, snapshot) {
+                if (!snapshot.hasData) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8),
+                    child: Center(
+                      child: SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  );
+                }
+                final entries = snapshot.data!;
+                if (entries.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 6),
+                    child: Text(
+                      'No entries.',
+                      style: TextStyle(
+                          color: AppColors.textMedium, fontSize: 12),
+                    ),
+                  );
+                }
+                return Column(
+                  children: entries.map((e) {
+                    final remarks =
+                        (e.remarks == null || e.remarks!.trim().isEmpty)
+                            ? '(no remarks)'
+                            : e.remarks!;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              remarks,
+                              style: const TextStyle(
+                                color: AppColors.textMedium,
+                                fontSize: 12,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '\u20b9${widget.amountFormat.format(e.amount)}',
+                            style: const TextStyle(
+                              color: AppColors.textMedium,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+          ),
+      ],
     );
   }
 }
