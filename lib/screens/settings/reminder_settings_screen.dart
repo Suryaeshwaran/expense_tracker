@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/reminder_service.dart';
 import '../../theme/app_theme.dart';
@@ -116,7 +116,7 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
                 ),
               ),
               value: _enabled,
-              activeColor: AppColors.accent,
+              activeThumbColor: AppColors.accent,
               onChanged: (v) => setState(() => _enabled = v),
             ),
           ),

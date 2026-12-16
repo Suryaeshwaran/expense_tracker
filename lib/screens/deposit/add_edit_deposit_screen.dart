@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../database/app_database.dart';
@@ -134,7 +134,7 @@ class _AddEditDepositScreenState extends State<AddEditDepositScreen> {
                 builder: (context, snapshot) {
                   final cats = snapshot.data ?? [];
                   return DropdownButtonFormField<int>(
-                    value: _selectedCategoryId,
+                    initialValue: _selectedCategoryId,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: cats
                         .map((c) => DropdownMenuItem(value: c.id, child: Text(c.name)))
