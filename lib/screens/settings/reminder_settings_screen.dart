@@ -137,7 +137,7 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
                   child: ChoiceChip(
                     label: const Text('All days'),
                     selected: _allDays,
-                    selectedColor: AppColors.accent.withOpacity(0.2),
+                    selectedColor: AppColors.accent.withValues(alpha: 0.2),
                     onSelected: (_) => setState(() => _allDays = true),
                   ),
                 ),
@@ -146,7 +146,7 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
                   child: ChoiceChip(
                     label: const Text('Days of week'),
                     selected: !_allDays,
-                    selectedColor: AppColors.accent.withOpacity(0.2),
+                    selectedColor: AppColors.accent.withValues(alpha: 0.2),
                     onSelected: (_) => setState(() => _allDays = false),
                   ),
                 ),
@@ -162,7 +162,7 @@ class _ReminderSettingsScreenState extends State<ReminderSettingsScreen> {
                   return FilterChip(
                     label: Text(entry.value),
                     selected: selected,
-                    selectedColor: AppColors.accent.withOpacity(0.2),
+                    selectedColor: AppColors.accent.withValues(alpha: 0.2),
                     onSelected: (sel) {
                       setState(() {
                         if (sel) {
